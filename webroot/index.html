@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlético Deportivo FC | Gestión del club</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+    <header class="topbar">
+        <div class="brand">
+            <div class="crest">AD</div>
+            <div>
+                <h1>Atlético Deportivo FC</h1>
+                <p>Sistema integral de gestión deportiva</p>
+            </div>
+        </div>
+        <div class="estado">
+            <span class="punto"></span>
+            <span id="estadoBackend">Conectando con el backend...</span>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div>
+                <p class="etiqueta">PANEL ADMINISTRATIVO</p>
+                <h2>Gestión completa de la plantilla</h2>
+                <p class="hero-texto">
+                    Administra jugadores y cuerpo técnico, consulta el salario de cada
+                    integrante y controla la nómina mensual del club.
+                </p>
+            </div>
+            <div class="acciones-hero">
+                <button class="boton primario" type="button" data-accion="nuevo-jugador">
+                    <span class="icono">＋</span> Nuevo jugador
+                </button>
+                <button class="boton secundario" type="button" data-accion="nuevo-tecnico">
+                    <span class="icono">＋</span> Nuevo técnico
+                </button>
+            </div>
+        </section>
+
+        <section class="kpis" aria-label="Indicadores del club">
+            <article class="kpi">
+                <p class="kpi-titulo">Integrantes</p>
+                <strong class="kpi-valor" id="kpiIntegrantes">—</strong>
+                <p class="kpi-detalle">Registrados en la base de datos</p>
+            </article>
+            <article class="kpi">
+                <p class="kpi-titulo">Jugadores</p>
+                <strong class="kpi-valor" id="kJugadores">—</strong>
+                <p class="kpi-detalle">Plantilla deportiva</p>
+            </article>
+            <article class="kpi">
+                <p class="kpi-titulo">Cuerpo técnico</p>
+                <strong class="kpi-valor" id="kpiTecnicos">—</strong>
+                <p class="kpi-detalle">Personal de apoyo</p>
+            </article>
+            <article class="kpi destacado">
+                <p class="kpi-titulo">Nómina mensual</p>
+                <strong class="kpi-valor" id="kpiNomina">—</strong>
+                <p class="kpi-detalle">Costo total calculado</p>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-cabecera">
+                <div>
+                    <h2>Integrantes del club</h2>
+                    <p>Información actualizada desde la API REST y la base de datos H2.</p>
+                </div>
+                <div class="buscador">
+                    <span class="icono-buscar">⌕</span>
+                    <input type="search" id="buscador" placeholder="Buscar por ID, nombre o cargo...">
+                </div>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Integrante</th>
+                        <th>Tipo</th>
+                        <th>Detalle</th>
+                        <th>Edad</th>
+                        <th>Base</th>
+                        <th>Bono / ajuste</th>
+                        <th>Total</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody id="cuerpoTabla">
+                    <tr>
+                        <td colspan="9" class="vacio">Cargando datos del club...</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Atlético Deportivo FC · Backend Java · Frontend HTML/CSS/JS · Base de datos H2</p>
+    </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="modalFormulario" hidden>
+    <div class="modal-tarjeta">
+        <div class="modal-cabecera">
+            <h2 id="tituloModal">Registrar integrante</h2>
+            <button class="cerrar" type="button" data-accion="cerrar-modal-formulario" aria-label="Cerrar">×</button>
+        </div>
+        <form id="formulario" autocomplete="off">
+            <input type="hidden" id="id">
+
+            <div class="campo">
+                <label for="tipo">Tipo de integrante</label>
+                <select id="tipo" required>
+                    <option value="JUGADOR">Jugador</option>
+                    <option value="CUERPO_TECNICO">Cuerpo técnico</option>
+                </select>
+            </div>
+
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="nombre">Nombre completo</label>
+                    <input type="text" id="nombre" maxlength="120" required placeholder="Ej. Andrés Pérez">
+                </div>
+                <div class="campo">
+                    <label for="campoId">ID</label>
+                    <input type="text" id="campoId" maxlength="30" required placeholder="Ej. J004">
+                    <small id="ayudaId">No se puede modificar al editar.</small>
+                </div>
+            </div>
+
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="edad">Edad</label>
+                    <input type="number" id="edad" min="16" max="100" required>
+                </div>
+                <div class="campo">
+                    <label for="salarioBase">Salario base mensual</label>
+                    <input type="number" id="salarioBase" min="0" step="0.01" required>
+                </div>
+            </div>
+
+            <div id="camposJugador">
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="posicion">Posición</label>
+                        <input type="text" id="posicion" maxlength="80" placeholder="Ej. Delantero">
+                    </div>
+                    <div class="campo">
+                        <label for="golesMarcados">Goles marcados</label>
+                        <input type="number" id="golesMarcados" min="0" max="1000" value="0">
+                    </div>
+                </div>
+                <label class="check">
+                    <input type="checkbox" id="esTitular">
+                    <span>Es titular (+$300.000)</span>
+                </label>
+            </div>
+
+            <div id="camposTecnico" hidden>
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="cargo">Cargo</label>
+                        <input type="text" id="cargo" maxlength="120" placeholder="Ej. Director Técnico">
+                    </div>
+                    <div class="campo">
+                        <label for="aniosExperiencia">Años de experiencia</label>
+                        <input type="number" id="aniosExperiencia" min="0" max="60" value="0">
+                    </div>
+                </div>
+                <label class="check">
+                    <input type="checkbox" id="tieneLicenciaPro">
+                    <span>Tiene licencia profesional (+$500.000)</span>
+                </label>
+            </div>
+
+            <div class="modal-acciones">
+                <button class="boton secundario" type="button" data-accion="cerrar-modal-formulario">Cancelar</button>
+                <button class="boton primario" type="submit" id="botonGuardar">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="modalDetalle" hidden>
+    <div class="modal-tarjeta compacta">
+        <div class="modal-cabecera">
+            <h2>Detalle del integrante</h2>
+            <button class="cerrar" type="button" data-accion="cerrar-modal-detalle" aria-label="Cerrar">×</button>
+        </div>
+        <div id="detalleContenido"></div>
+        <div class="modal-acciones">
+            <button class="boton secundario" type="button" data-accion="cerrar-modal-detalle">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
