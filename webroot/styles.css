@@ -554,6 +554,55 @@ footer {
     text-align: right;
 }
 
+.panel-deportivo {
+    margin-top: 24px;
+}
+
+.kpis-deportivos {
+    padding: 20px 24px 0;
+    margin-bottom: 0;
+}
+
+.pill.partido {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.pill.entrenamiento {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.pill.estado-programado {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.pill.estado-finalizado {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.pill.estado-cancelado {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.pill.ingreso {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.pill.gasto {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+#detalleContenidoEvento,
+#detalleContenidoFinanza {
+    padding: 22px 24px;
+}
+
 @media (max-width: 900px) {
     .app-shell {
         padding: 0 16px 20px;

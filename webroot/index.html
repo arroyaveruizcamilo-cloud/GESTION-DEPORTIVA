@@ -26,10 +26,10 @@
         <section class="hero">
             <div>
                 <p class="etiqueta">PANEL ADMINISTRATIVO</p>
-                <h2>Gestión completa de la plantilla</h2>
+                <h2>Gestión completa deportiva del club</h2>
                 <p class="hero-texto">
-                    Administra jugadores y cuerpo técnico, consulta el salario de cada
-                    integrante y controla la nómina mensual del club.
+                    Administra la plantilla, controla la nómina y gestiona el calendario deportivo
+                    con partidos y entrenamientos desde un solo sistema.
                 </p>
             </div>
             <div class="acciones-hero">
@@ -38,6 +38,18 @@
                 </button>
                 <button class="boton secundario" type="button" data-accion="nuevo-tecnico">
                     <span class="icono">＋</span> Nuevo técnico
+                </button>
+                <button class="boton secundario" type="button" data-accion="nuevo-partido">
+                    <span class="icono">＋</span> Nuevo partido
+                </button>
+                <button class="boton secundario" type="button" data-accion="nuevo-entrenamiento">
+                    <span class="icono">＋</span> Nuevo entrenamiento
+                </button>
+                <button class="boton secundario" type="button" data-accion="nuevo-ingreso">
+                    <span class="icono">＋</span> Nuevo ingreso
+                </button>
+                <button class="boton secundario" type="button" data-accion="nuevo-gasto">
+                    <span class="icono">＋</span> Nuevo gasto
                 </button>
             </div>
         </section>
@@ -100,10 +112,126 @@
                 </table>
             </div>
         </section>
+
+        <section class="panel panel-deportivo">
+            <div class="panel-cabecera">
+                <div>
+                    <h2>Gestión deportiva</h2>
+                    <p>Calendario de partidos y entrenamientos con seguimiento de resultados.</p>
+                </div>
+                <div class="buscador">
+                    <span class="icono-buscar">⌕</span>
+                    <input type="search" id="buscadorEventos" placeholder="Buscar por ID, rival, lugar o tipo...">
+                </div>
+            </div>
+
+            <div class="kpis kpis-deportivos" aria-label="Indicadores deportivos">
+                <article class="kpi">
+                    <p class="kpi-titulo">Eventos</p>
+                    <strong class="kpi-valor" id="kpiEventos">—</strong>
+                    <p class="kpi-detalle">Total registrados</p>
+                </article>
+                <article class="kpi">
+                    <p class="kpi-titulo">Partidos</p>
+                    <strong class="kpi-valor" id="kpiPartidos">—</strong>
+                    <p class="kpi-detalle">Compromisos competitivos</p>
+                </article>
+                <article class="kpi">
+                    <p class="kpi-titulo">Entrenamientos</p>
+                    <strong class="kpi-valor" id="kpiEntrenamientos">—</strong>
+                    <p class="kpi-detalle">Sesiones planificadas</p>
+                </article>
+                <article class="kpi destacado">
+                    <p class="kpi-titulo">Puntos</p>
+                    <strong class="kpi-valor" id="kpiPuntos">—</strong>
+                    <p class="kpi-detalle">Acumulados en partidos finalizados</p>
+                </article>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Evento</th>
+                        <th>Tipo</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                        <th>Detalle</th>
+                        <th>Resultado</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody id="cuerpoTablaEventos">
+                    <tr>
+                        <td colspan="8" class="vacio">Cargando gestión deportiva...</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel panel-deportivo">
+            <div class="panel-cabecera">
+                <div>
+                    <h2>Finanzas del club</h2>
+                    <p>Control de ingresos, gastos y balance financiero.</p>
+                </div>
+                <div class="buscador">
+                    <span class="icono-buscar">⌕</span>
+                    <input type="search" id="buscadorFinanzas" placeholder="Buscar por ID, categoría o descripción...">
+                </div>
+            </div>
+
+            <div class="kpis kpis-deportivos" aria-label="Indicadores financieros">
+                <article class="kpi">
+                    <p class="kpi-titulo">Transacciones</p>
+                    <strong class="kpi-valor" id="kpiTransacciones">—</strong>
+                    <p class="kpi-detalle">Movimientos registrados</p>
+                </article>
+                <article class="kpi">
+                    <p class="kpi-titulo">Ingresos</p>
+                    <strong class="kpi-valor" id="kpiIngresos">—</strong>
+                    <p class="kpi-detalle">Total de entradas</p>
+                </article>
+                <article class="kpi">
+                    <p class="kpi-titulo">Gastos</p>
+                    <strong class="kpi-valor" id="kpiGastos">—</strong>
+                    <p class="kpi-detalle">Total de salidas</p>
+                </article>
+                <article class="kpi destacado">
+                    <p class="kpi-titulo">Balance</p>
+                    <strong class="kpi-valor" id="kpiBalance">—</strong>
+                    <p class="kpi-detalle">Ingresos - gastos</p>
+                </article>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Descripción</th>
+                        <th>Tipo</th>
+                        <th>Fecha</th>
+                        <th>Categoría</th>
+                        <th>Monto</th>
+                        <th>Detalle</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody id="cuerpoTablaFinanzas">
+                    <tr>
+                        <td colspan="8" class="vacio">Cargando finanzas...</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </main>
 
     <footer>
-        <p>Atlético Deportivo FC · Backend Java · Frontend HTML/CSS/JS · Base de datos H2</p>
+        <p>Atlético Deportivo FC · Gestión completa deportiva · Backend Java · Frontend HTML/CSS/JS · Base de datos H2</p>
     </footer>
 </div>
 
@@ -200,6 +328,216 @@
         <div id="detalleContenido"></div>
         <div class="modal-acciones">
             <button class="boton secundario" type="button" data-accion="cerrar-modal-detalle">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalEvento" hidden>
+    <div class="modal-tarjeta">
+        <div class="modal-cabecera">
+            <h2 id="tituloModalEvento">Registrar evento</h2>
+            <button class="cerrar" type="button" data-accion="cerrar-modal-evento" aria-label="Cerrar">×</button>
+        </div>
+        <form id="formularioEvento" autocomplete="off">
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="tipoEvento">Tipo de evento</label>
+                    <select id="tipoEvento" required>
+                        <option value="PARTIDO">Partido</option>
+                        <option value="ENTRENAMIENTO">Entrenamiento</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="idEvento">ID</label>
+                    <input type="text" id="idEvento" maxlength="30" required placeholder="Ej. P003">
+                    <small id="ayudaIdEvento">No se puede modificar al editar.</small>
+                </div>
+            </div>
+
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="fechaEvento">Fecha</label>
+                    <input type="date" id="fechaEvento" required>
+                </div>
+                <div class="campo">
+                    <label for="horaEvento">Hora</label>
+                    <input type="time" id="horaEvento" required>
+                </div>
+            </div>
+
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="lugarEvento">Lugar</label>
+                    <input type="text" id="lugarEvento" maxlength="120" required placeholder="Ej. Estadio Metropolitano">
+                </div>
+                <div class="campo">
+                    <label for="estadoEvento">Estado</label>
+                    <select id="estadoEvento" required>
+                        <option value="PROGRAMADO">Programado</option>
+                        <option value="FINALIZADO">Finalizado</option>
+                        <option value="CANCELADO">Cancelado</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="campo">
+                <label for="descripcionEvento">Descripción</label>
+                <input type="text" id="descripcionEvento" maxlength="255" required placeholder="Descripción del evento">
+            </div>
+
+            <div id="camposPartido">
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="rival">Rival</label>
+                        <input type="text" id="rival" maxlength="120" placeholder="Ej. Deportivo Norte">
+                    </div>
+                    <div class="campo">
+                        <label for="competicion">Competición</label>
+                        <input type="text" id="competicion" maxlength="120" placeholder="Ej. Liga Regional">
+                    </div>
+                </div>
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="golesFavor">Goles a favor</label>
+                        <input type="number" id="golesFavor" min="0" max="99" value="0">
+                    </div>
+                    <div class="campo">
+                        <label for="golesContra">Goles en contra</label>
+                        <input type="number" id="golesContra" min="0" max="99" value="0">
+                    </div>
+                </div>
+                <label class="check">
+                    <input type="checkbox" id="esLocal">
+                    <span>Partido de local</span>
+                </label>
+            </div>
+
+            <div id="camposEntrenamiento" hidden>
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="tipoEntrenamiento">Tipo de entrenamiento</label>
+                        <input type="text" id="tipoEntrenamiento" maxlength="120" placeholder="Ej. Táctico">
+                    </div>
+                    <div class="campo">
+                        <label for="duracionMinutos">Duración (minutos)</label>
+                        <input type="number" id="duracionMinutos" min="1" max="600" value="60">
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="intensidad">Intensidad</label>
+                    <select id="intensidad">
+                        <option value="BAJA">Baja</option>
+                        <option value="MEDIA">Media</option>
+                        <option value="ALTA">Alta</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-acciones">
+                <button class="boton secundario" type="button" data-accion="cerrar-modal-evento">Cancelar</button>
+                <button class="boton primario" type="submit" id="botonGuardarEvento">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="modalDetalleEvento" hidden>
+    <div class="modal-tarjeta compacta">
+        <div class="modal-cabecera">
+            <h2>Detalle del evento</h2>
+            <button class="cerrar" type="button" data-accion="cerrar-modal-detalle-evento" aria-label="Cerrar">×</button>
+        </div>
+        <div id="detalleContenidoEvento"></div>
+        <div class="modal-acciones">
+            <button class="boton secundario" type="button" data-accion="cerrar-modal-detalle-evento">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalFinanza" hidden>
+    <div class="modal-tarjeta">
+        <div class="modal-cabecera">
+            <h2 id="tituloModalFinanza">Registrar transacción</h2>
+            <button class="cerrar" type="button" data-accion="cerrar-modal-finanza" aria-label="Cerrar">×</button>
+        </div>
+        <form id="formularioFinanza" autocomplete="off">
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="tipoTransaccion">Tipo</label>
+                    <select id="tipoTransaccion" required>
+                        <option value="INGRESO">Ingreso</option>
+                        <option value="GASTO">Gasto</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="idFinanza">ID</label>
+                    <input type="text" id="idFinanza" maxlength="30" required placeholder="Ej. F005">
+                    <small id="ayudaIdFinanza">No se puede modificar al editar.</small>
+                </div>
+            </div>
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="fechaFinanza">Fecha</label>
+                    <input type="date" id="fechaFinanza" required>
+                </div>
+                <div class="campo">
+                    <label for="montoFinanza">Monto</label>
+                    <input type="number" id="montoFinanza" min="0.01" step="0.01" required>
+                </div>
+            </div>
+            <div class="fila-campos">
+                <div class="campo">
+                    <label for="categoriaFinanza">Categoría</label>
+                    <input type="text" id="categoriaFinanza" maxlength="120" required placeholder="Ej. Patrocinio">
+                </div>
+                <div class="campo">
+                    <label for="descripcionFinanza">Descripción</label>
+                    <input type="text" id="descripcionFinanza" maxlength="255" required placeholder="Descripción">
+                </div>
+            </div>
+            <div id="camposIngreso">
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="fuenteIngreso">Fuente</label>
+                        <input type="text" id="fuenteIngreso" maxlength="120" placeholder="Ej. Sponsor">
+                    </div>
+                    <div class="campo">
+                        <label for="metodoPagoIngreso">Método de pago</label>
+                        <input type="text" id="metodoPagoIngreso" maxlength="80" placeholder="Ej. Transferencia">
+                    </div>
+                </div>
+            </div>
+            <div id="camposGasto" hidden>
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="proveedorGasto">Proveedor</label>
+                        <input type="text" id="proveedorGasto" maxlength="120" placeholder="Ej. Servicios SAS">
+                    </div>
+                    <div class="campo" style="justify-content:flex-end;">
+                        <label class="check" style="margin: 28px 0 0;">
+                            <input type="checkbox" id="esOperativoGasto">
+                            <span>Gasto operativo</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-acciones">
+                <button class="boton secundario" type="button" data-accion="cerrar-modal-finanza">Cancelar</button>
+                <button class="boton primario" type="submit" id="botonGuardarFinanza">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="modalDetalleFinanza" hidden>
+    <div class="modal-tarjeta compacta">
+        <div class="modal-cabecera">
+            <h2>Detalle de transacción</h2>
+            <button class="cerrar" type="button" data-accion="cerrar-modal-detalle-finanza" aria-label="Cerrar">×</button>
+        </div>
+        <div id="detalleContenidoFinanza"></div>
+        <div class="modal-acciones">
+            <button class="boton secundario" type="button" data-accion="cerrar-modal-detalle-finanza">Cerrar</button>
         </div>
     </div>
 </div>

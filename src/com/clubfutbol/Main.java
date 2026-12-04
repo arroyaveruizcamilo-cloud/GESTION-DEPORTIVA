@@ -4,19 +4,21 @@ import java.util.Scanner;
 
 public class Main {
 
-    private static final int OPCION_SALIR = 5;
+    private static final int OPCION_SALIR = 7;
     private static final int EDAD_MINIMA = 16;
     private static final int EDAD_MAXIMA = 100;
 
     public static void main(String[] args) {
         PlantillaClub club = new PlantillaClub("Atlético Deportivo FC");
+        GestionDeportiva gestion = new GestionDeportiva("Atlético Deportivo FC");
         cargarDatosIniciales(club);
+        cargarDatosDeportivos(gestion);
 
         try (Scanner scanner = new Scanner(System.in)) {
             int opcion;
             do {
                 mostrarMenu();
-                opcion = leerEnteroEnRango(scanner, "Seleccione una opción (1-5): ", 1, 5);
+                opcion = leerEnteroEnRango(scanner, "Seleccione una opción (1-7): ", 1, 7);
 
                 switch (opcion) {
                     case 1:
@@ -32,6 +34,12 @@ public class Main {
                         mostrarNominaTotal(club);
                         break;
                     case 5:
+                        registrarPartido(scanner, gestion);
+                        break;
+                    case 6:
+                        gestion.mostrarCalendario();
+                        break;
+                    case 7:
                         System.out.println("\n¡Gracias por usar el sistema del " + club.getNombreClub() + "!");
                         break;
                     default:
@@ -64,6 +72,15 @@ public class Main {
         ));
     }
 
+    private static void cargarDatosDeportivos(GestionDeportiva gestion) {
+        gestion.agregarEvento(new Partido("P001", "2026-04-05", "18:00", "Estadio Metropolitano",
+                "Jornada de liga local", "FINALIZADO",
+                "Deportivo Norte", "Liga Regional", true, 3, 1));
+        gestion.agregarEvento(new Entrenamiento("E001", "2026-04-03", "09:00", "Campo de entrenamiento",
+                "Preparación táctica previa al partido", "FINALIZADO",
+                "Táctico", 90, "ALTA"));
+    }
+
     private static void mostrarMenu() {
         System.out.println();
         System.out.println("==================================================");
@@ -73,7 +90,9 @@ public class Main {
         System.out.println("2. Registrar un nuevo miembro del cuerpo técnico");
         System.out.println("3. Mostrar toda la plantilla del club");
         System.out.println("4. Calcular y mostrar la nómina total mensual");
-        System.out.println("5. Salir");
+        System.out.println("5. Registrar un nuevo partido");
+        System.out.println("6. Mostrar calendario deportivo");
+        System.out.println("7. Salir");
         System.out.println("==================================================");
     }
 
@@ -123,6 +142,44 @@ public class Main {
         }
     }
 
+    private static void registrarPartido(Scanner scanner, GestionDeportiva gestion) {
+        System.out.println("\n--- REGISTRO DE PARTIDO ---");
+        String id = leerIdEventoUnico(scanner, gestion);
+        String fecha = leerTexto(scanner, "Fecha (AAAA-MM-DD): ");
+        String hora = leerTexto(scanner, "Hora (HH:MM): ");
+        String lugar = leerTexto(scanner, "Lugar: ");
+        String descripcion = leerTexto(scanner, "Descripción: ");
+        String estado = leerEstado(scanner);
+        String rival = leerTexto(scanner, "Rival: ");
+        String competicion = leerTexto(scanner, "Competición: ");
+        boolean esLocal = leerBooleano(scanner, "¿Es local?");
+        int golesFavor = 0;
+        int golesContra = 0;
+        if ("FINALIZADO".equalsIgnoreCase(estado)) {
+            golesFavor = leerEnteroEnRango(scanner, "Goles a favor: ", 0, 99);
+            golesContra = leerEnteroEnRango(scanner, "Goles en contra: ", 0, 99);
+        }
+
+        try {
+            Partido partido = new Partido(id, fecha, hora, lugar, descripcion, estado,
+                    rival, competicion, esLocal, golesFavor, golesContra);
+            gestion.agregarEvento(partido);
+            System.out.println("Partido registrado correctamente: " + partido.getId());
+        } catch (IllegalArgumentException excepcion) {
+            System.out.println("No se pudo registrar el partido: " + excepcion.getMessage());
+        }
+    }
+
+    private static String leerEstado(Scanner scanner) {
+        while (true) {
+            String estado = leerTexto(scanner, "Estado (PROGRAMADO/FINALIZADO/CANCELADO): ").toUpperCase();
+            if ("PROGRAMADO".equals(estado) || "FINALIZADO".equals(estado) || "CANCELADO".equals(estado)) {
+                return estado;
+            }
+            System.out.println("Estado inválido. Use PROGRAMADO, FINALIZADO o CANCELADO.");
+        }
+    }
+
     private static void mostrarNominaTotal(PlantillaClub club) {
         double nomina = club.calcularNominaTotal();
         System.out.println("\nNómina total mensual del " + club.getNombreClub() + ": "
@@ -134,6 +191,16 @@ public class Main {
         while (true) {
             String id = leerTexto(scanner, "ID (ej. J004): ");
             if (!club.existeId(id)) {
+                return id;
+            }
+            System.out.println("El ID " + id + " ya está registrado. Intente con otro.");
+        }
+    }
+
+    private static String leerIdEventoUnico(Scanner scanner, GestionDeportiva gestion) {
+        while (true) {
+            String id = leerTexto(scanner, "ID del evento (ej. P003): ");
+            if (!gestion.existeId(id)) {
                 return id;
             }
             System.out.println("El ID " + id + " ya está registrado. Intente con otro.");

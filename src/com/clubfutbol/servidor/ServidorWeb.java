@@ -34,7 +34,10 @@ public class ServidorWeb {
     public ServidorWeb(int puerto, Path raizWeb) throws IOException {
         this.raizWeb = raizWeb.toAbsolutePath().normalize();
         this.servidor = HttpServer.create(new InetSocketAddress(puerto), 0);
-        this.servidor.createContext("/api", new ApiHandler(new com.clubfutbol.persistencia.ClubRepository()));
+        this.servidor.createContext("/api", new ApiHandler(
+                new com.clubfutbol.persistencia.ClubRepository(),
+                new com.clubfutbol.persistencia.GestionDeportivaRepository(),
+                new com.clubfutbol.persistencia.FinanzasRepository()));
         this.servidor.createContext("/", this::servirArchivoEstatico);
         this.servidor.setExecutor(null);
     }

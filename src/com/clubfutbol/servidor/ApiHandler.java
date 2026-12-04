@@ -1,9 +1,18 @@
 package com.clubfutbol.servidor;
 
+import com.clubfutbol.Competitivo;
 import com.clubfutbol.CuerpoTecnico;
+import com.clubfutbol.Entrenamiento;
+import com.clubfutbol.EventoDeportivo;
+import com.clubfutbol.Gasto;
+import com.clubfutbol.Ingreso;
 import com.clubfutbol.IntegranteClub;
 import com.clubfutbol.Jugador;
+import com.clubfutbol.Partido;
+import com.clubfutbol.TransaccionFinanciera;
 import com.clubfutbol.persistencia.ClubRepository;
+import com.clubfutbol.persistencia.FinanzasRepository;
+import com.clubfutbol.persistencia.GestionDeportivaRepository;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
@@ -24,9 +33,14 @@ public class ApiHandler implements HttpHandler {
     private static final String NOMBRE_CLUB = "Atlético Deportivo FC";
 
     private final ClubRepository repositorio;
+    private final GestionDeportivaRepository gestionRepository;
+    private final FinanzasRepository finanzasRepository;
 
-    public ApiHandler(ClubRepository repositorio) {
+    public ApiHandler(ClubRepository repositorio, GestionDeportivaRepository gestionRepository,
+                      FinanzasRepository finanzasRepository) {
         this.repositorio = repositorio;
+        this.gestionRepository = gestionRepository;
+        this.finanzasRepository = finanzasRepository;
     }
 
     @Override
@@ -118,6 +132,146 @@ public class ApiHandler implements HttpHandler {
                     }
                     repositorio.eliminar(id);
                     responder(exchange, 200, mensajeExito("Integrante eliminado correctamente."));
+                    return;
+                }
+
+                responderErrorMetodo(exchange);
+                return;
+            }
+
+            if ("/api/gestion-deportiva".equals(ruta) && "GET".equals(metodo)) {
+                responder(exchange, 200, construirJsonGestionDeportiva());
+                return;
+            }
+
+            if ("/api/eventos".equals(ruta)) {
+                if ("GET".equals(metodo)) {
+                    responder(exchange, 200, construirJsonEventos(gestionRepository.listarTodos()));
+                } else {
+                    responderErrorMetodo(exchange);
+                }
+                return;
+            }
+
+            if ("/api/eventos/partido".equals(ruta) && "POST".equals(metodo)) {
+                Map<String, String> datos = leerFormulario(exchange);
+                EventoDeportivo partido = construirPartido(datos, null);
+                gestionRepository.guardar(partido);
+                responder(exchange, 201, mensajeExito("Partido registrado correctamente."));
+                return;
+            }
+
+            if ("/api/eventos/entrenamiento".equals(ruta) && "POST".equals(metodo)) {
+                Map<String, String> datos = leerFormulario(exchange);
+                EventoDeportivo entrenamiento = construirEntrenamiento(datos, null);
+                gestionRepository.guardar(entrenamiento);
+                responder(exchange, 201, mensajeExito("Entrenamiento registrado correctamente."));
+                return;
+            }
+
+            if (ruta.startsWith("/api/eventos/")) {
+                String id = decodificar(ruta.substring("/api/eventos/".length()));
+
+                if ("GET".equals(metodo)) {
+                    EventoDeportivo evento = gestionRepository.buscarPorId(id);
+                    if (evento == null) {
+                        responder(exchange, 404, mensajeError("No existe un evento con ese ID."));
+                    } else {
+                        responder(exchange, 200, construirJsonEvento(evento));
+                    }
+                    return;
+                }
+
+                if ("PUT".equals(metodo)) {
+                    Map<String, String> datos = leerFormulario(exchange);
+                    EventoDeportivo existente = gestionRepository.buscarPorId(id);
+                    if (existente == null) {
+                        responder(exchange, 404, mensajeError("No existe un evento con ese ID."));
+                        return;
+                    }
+                    EventoDeportivo actualizado = construirEventoSegunTipo(datos, existente);
+                    gestionRepository.actualizar(actualizado);
+                    responder(exchange, 200, mensajeExito("Evento deportivo actualizado correctamente."));
+                    return;
+                }
+
+                if ("DELETE".equals(metodo)) {
+                    if (!gestionRepository.existeId(id)) {
+                        responder(exchange, 404, mensajeError("No existe un evento con ese ID."));
+                        return;
+                    }
+                    gestionRepository.eliminar(id);
+                    responder(exchange, 200, mensajeExito("Evento deportivo eliminado correctamente."));
+                    return;
+                }
+
+                responderErrorMetodo(exchange);
+                return;
+            }
+
+            if ("/api/finanzas".equals(ruta) && "GET".equals(metodo)) {
+                responder(exchange, 200, construirJsonFinanzas());
+                return;
+            }
+
+            if ("/api/transacciones".equals(ruta)) {
+                if ("GET".equals(metodo)) {
+                    responder(exchange, 200, construirJsonTransacciones(finanzasRepository.listarTodas()));
+                } else {
+                    responderErrorMetodo(exchange);
+                }
+                return;
+            }
+
+            if ("/api/transacciones/ingreso".equals(ruta) && "POST".equals(metodo)) {
+                Map<String, String> datos = leerFormulario(exchange);
+                TransaccionFinanciera ingreso = construirIngreso(datos, null);
+                finanzasRepository.guardar(ingreso);
+                responder(exchange, 201, mensajeExito("Ingreso registrado correctamente."));
+                return;
+            }
+
+            if ("/api/transacciones/gasto".equals(ruta) && "POST".equals(metodo)) {
+                Map<String, String> datos = leerFormulario(exchange);
+                TransaccionFinanciera gasto = construirGasto(datos, null);
+                finanzasRepository.guardar(gasto);
+                responder(exchange, 201, mensajeExito("Gasto registrado correctamente."));
+                return;
+            }
+
+            if (ruta.startsWith("/api/transacciones/")) {
+                String id = decodificar(ruta.substring("/api/transacciones/".length()));
+
+                if ("GET".equals(metodo)) {
+                    TransaccionFinanciera t = finanzasRepository.buscarPorId(id);
+                    if (t == null) {
+                        responder(exchange, 404, mensajeError("No existe una transacción con ese ID."));
+                    } else {
+                        responder(exchange, 200, construirJsonTransaccion(t));
+                    }
+                    return;
+                }
+
+                if ("PUT".equals(metodo)) {
+                    Map<String, String> datos = leerFormulario(exchange);
+                    TransaccionFinanciera existente = finanzasRepository.buscarPorId(id);
+                    if (existente == null) {
+                        responder(exchange, 404, mensajeError("No existe una transacción con ese ID."));
+                        return;
+                    }
+                    TransaccionFinanciera actualizada = construirTransaccionSegunTipo(datos, existente);
+                    finanzasRepository.actualizar(actualizada);
+                    responder(exchange, 200, mensajeExito("Transacción actualizada correctamente."));
+                    return;
+                }
+
+                if ("DELETE".equals(metodo)) {
+                    if (!finanzasRepository.existeId(id)) {
+                        responder(exchange, 404, mensajeError("No existe una transacción con ese ID."));
+                        return;
+                    }
+                    finanzasRepository.eliminar(id);
+                    responder(exchange, 200, mensajeExito("Transacción eliminada correctamente."));
                     return;
                 }
 
@@ -226,6 +380,250 @@ public class ApiHandler implements HttpHandler {
             json.append("\"salarioTotal\":").append(numero(tecnico.calcularSalarioTotal()));
         }
 
+        return json.append('}').toString();
+    }
+
+    private EventoDeportivo construirEventoSegunTipo(Map<String, String> datos,
+                                                     EventoDeportivo existente) {
+        String tipo = datos.get("tipoEvento");
+        if (tipo == null || tipo.trim().isEmpty()) {
+            tipo = existente.getTipo();
+        }
+        if ("PARTIDO".equalsIgnoreCase(tipo)) {
+            return construirPartido(datos, existente.getId());
+        }
+        if ("ENTRENAMIENTO".equalsIgnoreCase(tipo)) {
+            return construirEntrenamiento(datos, existente.getId());
+        }
+        throw new IllegalArgumentException("Tipo de evento deportivo no válido.");
+    }
+
+    private EventoDeportivo construirPartido(Map<String, String> datos, String idExistente) {
+        String id = idExistente != null ? idExistente : requerir(datos, "id");
+        String estado = requerir(datos, "estado").toUpperCase(Locale.ROOT);
+        int golesFavor = requerirEnteroOpcional(datos, "golesFavor", 0, 99, 0);
+        int golesContra = requerirEnteroOpcional(datos, "golesContra", 0, 99, 0);
+        if (!"FINALIZADO".equals(estado)) {
+            golesFavor = 0;
+            golesContra = 0;
+        }
+        return new Partido(
+                id,
+                requerir(datos, "fecha"),
+                requerir(datos, "hora"),
+                requerir(datos, "lugar"),
+                requerir(datos, "descripcion"),
+                estado,
+                requerir(datos, "rival"),
+                requerir(datos, "competicion"),
+                requerirBooleano(datos, "esLocal"),
+                golesFavor,
+                golesContra
+        );
+    }
+
+    private EventoDeportivo construirEntrenamiento(Map<String, String> datos, String idExistente) {
+        String id = idExistente != null ? idExistente : requerir(datos, "id");
+        return new Entrenamiento(
+                id,
+                requerir(datos, "fecha"),
+                requerir(datos, "hora"),
+                requerir(datos, "lugar"),
+                requerir(datos, "descripcion"),
+                requerir(datos, "estado"),
+                requerir(datos, "tipoEntrenamiento"),
+                requerirEntero(datos, "duracionMinutos", 1, 600),
+                requerir(datos, "intensidad")
+        );
+    }
+
+    private String construirJsonGestionDeportiva() {
+        List<EventoDeportivo> eventos = gestionRepository.listarTodos();
+        int partidos = 0;
+        int entrenamientos = 0;
+        int programados = 0;
+        int finalizados = 0;
+        int puntos = 0;
+
+        for (EventoDeportivo evento : eventos) {
+            if (evento instanceof Partido) {
+                partidos++;
+                puntos += ((Partido) evento).calcularPuntosObtenidos();
+            } else if (evento instanceof Entrenamiento) {
+                entrenamientos++;
+            }
+            if ("PROGRAMADO".equals(evento.getEstado())) {
+                programados++;
+            } else if ("FINALIZADO".equals(evento.getEstado())) {
+                finalizados++;
+            }
+        }
+
+        return "{"
+                + "\"nombre\":" + comillas(NOMBRE_CLUB) + ","
+                + "\"totalEventos\":" + eventos.size() + ","
+                + "\"partidos\":" + partidos + ","
+                + "\"entrenamientos\":" + entrenamientos + ","
+                + "\"programados\":" + programados + ","
+                + "\"finalizados\":" + finalizados + ","
+                + "\"puntosCompetitivos\":" + puntos
+                + "}";
+    }
+
+    private String construirJsonEventos(List<EventoDeportivo> eventos) {
+        StringBuilder json = new StringBuilder("[");
+        for (int i = 0; i < eventos.size(); i++) {
+            if (i > 0) {
+                json.append(',');
+            }
+            json.append(construirJsonEvento(eventos.get(i)));
+        }
+        return json.append(']').toString();
+    }
+
+    private String construirJsonEvento(EventoDeportivo evento) {
+        StringBuilder json = new StringBuilder("{");
+        json.append("\"id\":").append(comillas(evento.getId())).append(',');
+        json.append("\"tipoEvento\":").append(comillas(evento.getTipo())).append(',');
+        json.append("\"fecha\":").append(comillas(evento.getFecha())).append(',');
+        json.append("\"hora\":").append(comillas(evento.getHora())).append(',');
+        json.append("\"lugar\":").append(comillas(evento.getLugar())).append(',');
+        json.append("\"descripcion\":").append(comillas(evento.getDescripcion())).append(',');
+        json.append("\"estado\":").append(comillas(evento.getEstado())).append(',');
+        json.append("\"detalle\":").append(comillas(evento.getDetalle())).append(',');
+
+        if (evento instanceof Partido) {
+            Partido partido = (Partido) evento;
+            json.append("\"rival\":").append(comillas(partido.getRival())).append(',');
+            json.append("\"competicion\":").append(comillas(partido.getCompeticion())).append(',');
+            json.append("\"esLocal\":").append(partido.isEsLocal()).append(',');
+            json.append("\"golesFavor\":").append(partido.getGolesFavor()).append(',');
+            json.append("\"golesContra\":").append(partido.getGolesContra()).append(',');
+            json.append("\"resultado\":").append(comillas(partido.obtenerResultado())).append(',');
+            json.append("\"puntos\":").append(partido.calcularPuntosObtenidos());
+        } else {
+            Entrenamiento entrenamiento = (Entrenamiento) evento;
+            json.append("\"tipoEntrenamiento\":")
+                    .append(comillas(entrenamiento.getTipoEntrenamiento())).append(',');
+            json.append("\"duracionMinutos\":").append(entrenamiento.getDuracionMinutos()).append(',');
+            json.append("\"intensidad\":").append(comillas(entrenamiento.getIntensidad())).append(',');
+            json.append("\"resultado\":\"N/A\",");
+            json.append("\"puntos\":0");
+        }
+
+        return json.append('}').toString();
+    }
+
+    private int requerirEnteroOpcional(Map<String, String> datos, String clave,
+                                       int minimo, int maximo, int valorPorDefecto) {
+        String valor = datos.get(clave);
+        if (valor == null || valor.trim().isEmpty()) {
+            return valorPorDefecto;
+        }
+        try {
+            int numero = Integer.parseInt(valor.trim());
+            if (numero < minimo || numero > maximo) {
+                throw new IllegalArgumentException(
+                        "El campo " + clave + " debe estar entre " + minimo + " y " + maximo + ".");
+            }
+            return numero;
+        } catch (NumberFormatException excepcion) {
+            throw new IllegalArgumentException("El campo " + clave + " debe ser un número entero.");
+        }
+    }
+
+    private TransaccionFinanciera construirTransaccionSegunTipo(Map<String, String> datos,
+                                                                 TransaccionFinanciera existente) {
+        String tipo = datos.get("tipoTransaccion");
+        if (tipo == null || tipo.trim().isEmpty()) {
+            tipo = existente.getTipoTransaccion();
+        }
+        if ("INGRESO".equalsIgnoreCase(tipo)) {
+            return construirIngreso(datos, existente.getId());
+        }
+        if ("GASTO".equalsIgnoreCase(tipo)) {
+            return construirGasto(datos, existente.getId());
+        }
+        throw new IllegalArgumentException("Tipo de transacción no válido.");
+    }
+
+    private TransaccionFinanciera construirIngreso(Map<String, String> datos, String idExistente) {
+        String id = idExistente != null ? idExistente : requerir(datos, "id");
+        return new Ingreso(
+                id,
+                requerir(datos, "fecha"),
+                requerir(datos, "descripcion"),
+                requerirDecimal(datos, "monto", 0.01),
+                requerir(datos, "categoria"),
+                requerir(datos, "fuente"),
+                requerir(datos, "metodoPago")
+        );
+    }
+
+    private TransaccionFinanciera construirGasto(Map<String, String> datos, String idExistente) {
+        String id = idExistente != null ? idExistente : requerir(datos, "id");
+        return new Gasto(
+                id,
+                requerir(datos, "fecha"),
+                requerir(datos, "descripcion"),
+                requerirDecimal(datos, "monto", 0.01),
+                requerir(datos, "categoria"),
+                requerir(datos, "proveedor"),
+                requerirBooleano(datos, "esOperativo")
+        );
+    }
+
+    private String construirJsonFinanzas() {
+        List<TransaccionFinanciera> transacciones = finanzasRepository.listarTodas();
+        double ingresos = 0.0;
+        double gastos = 0.0;
+        for (TransaccionFinanciera t : transacciones) {
+            if (t instanceof Ingreso) {
+                ingresos += t.getMonto();
+            } else if (t instanceof Gasto) {
+                gastos += t.getMonto();
+            }
+        }
+        return "{"
+                + "\"nombre\":" + comillas(NOMBRE_CLUB) + ","
+                + "\"totalTransacciones\":" + transacciones.size() + ","
+                + "\"ingresos\":" + numero(ingresos) + ","
+                + "\"gastos\":" + numero(gastos) + ","
+                + "\"balance\":" + numero(ingresos - gastos)
+                + "}";
+    }
+
+    private String construirJsonTransacciones(List<TransaccionFinanciera> transacciones) {
+        StringBuilder json = new StringBuilder("[");
+        for (int i = 0; i < transacciones.size(); i++) {
+            if (i > 0) {
+                json.append(',');
+            }
+            json.append(construirJsonTransaccion(transacciones.get(i)));
+        }
+        return json.append(']').toString();
+    }
+
+    private String construirJsonTransaccion(TransaccionFinanciera t) {
+        StringBuilder json = new StringBuilder("{");
+        json.append("\"id\":").append(comillas(t.getId())).append(',');
+        json.append("\"tipoTransaccion\":").append(comillas(t.getTipoTransaccion())).append(',');
+        json.append("\"fecha\":").append(comillas(t.getFecha())).append(',');
+        json.append("\"descripcion\":").append(comillas(t.getDescripcion())).append(',');
+        json.append("\"monto\":").append(numero(t.getMonto())).append(',');
+        json.append("\"categoria\":").append(comillas(t.getCategoria())).append(',');
+        json.append("\"detalle\":").append(comillas(t.getDetalleFinanciero())).append(',');
+        if (t instanceof Ingreso) {
+            Ingreso ingreso = (Ingreso) t;
+            json.append("\"fuente\":").append(comillas(ingreso.getFuente())).append(',');
+            json.append("\"metodoPago\":").append(comillas(ingreso.getMetodoPago())).append(',');
+            json.append("\"impacto\":").append(numero(ingreso.calcularImpacto()));
+        } else {
+            Gasto gasto = (Gasto) t;
+            json.append("\"proveedor\":").append(comillas(gasto.getProveedor())).append(',');
+            json.append("\"esOperativo\":").append(gasto.isEsOperativo()).append(',');
+            json.append("\"impacto\":").append(numero(gasto.calcularImpacto()));
+        }
         return json.append('}').toString();
     }
 

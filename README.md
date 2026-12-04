@@ -6,6 +6,7 @@ Proyecto universitario completo de POO convertido en una **aplicación full-stac
 - **Backend:** API REST desarrollada en Java con `com.sun.net.httpserver.HttpServer`.
 - **Base de datos:** H2 embebida en `data/club.mv.db`, accedida por JDBC.
 - **Consola:** el programa original `Main` continúa disponible.
+- **Gestión deportiva:** módulo completo para administrar partidos y entrenamientos, respetando la arquitectura OOP existente.
 
 ## 1. Estructura del proyecto
 
@@ -27,14 +28,20 @@ poofinal/
     └── com/
         └── clubfutbol/
             ├── Bonificable.java
+            ├── Competitivo.java
             ├── IntegranteClub.java
             ├── Jugador.java
             ├── CuerpoTecnico.java
             ├── PlantillaClub.java
+            ├── EventoDeportivo.java
+            ├── Partido.java
+            ├── Entrenamiento.java
+            ├── GestionDeportiva.java
             ├── Main.java                       # Aplicación de consola
             ├── WebMain.java                    # Aplicación web
             ├── persistencia/
-            │   └── ClubRepository.java
+            │   ├── ClubRepository.java
+            │   └── GestionDeportivaRepository.java
             └── servidor/
                 ├── ApiHandler.java
                 └── ServidorWeb.java
@@ -95,6 +102,9 @@ La lógica de negocio sigue usando las clases POO originales: `IntegranteClub`, 
 - Registro de jugadores y miembros del cuerpo técnico mediante formularios dinámicos.
 - Edición y eliminación de integrantes.
 - Vista de detalle por integrante.
+- Módulo de gestión deportiva con KPIs de eventos, partidos, entrenamientos y puntos competitivos.
+- CRUD completo de partidos y entrenamientos con estado, marcador, intensidad y detalle.
+- Búsqueda instantánea de eventos deportivos.
 - Notificaciones emergentes y validación de formularios.
 - Diseño responsive para escritorio y móvil.
 
@@ -111,6 +121,13 @@ La lógica de negocio sigue usando las clases POO originales: `IntegranteClub`, 
 | `PUT` | `/api/integrantes/{id}` | Actualiza un integrante. |
 | `DELETE` | `/api/integrantes/{id}` | Elimina un integrante. |
 | `GET` | `/api/nomina` | Devuelve la nómina mensual total. |
+| `GET` | `/api/gestion-deportiva` | Devuelve el resumen de la gestión deportiva. |
+| `GET` | `/api/eventos` | Lista todos los eventos deportivos. |
+| `GET` | `/api/eventos/{id}` | Devuelve un evento deportivo por ID. |
+| `POST` | `/api/eventos/partido` | Registra un partido. |
+| `POST` | `/api/eventos/entrenamiento` | Registra un entrenamiento. |
+| `PUT` | `/api/eventos/{id}` | Actualiza un evento deportivo. |
+| `DELETE` | `/api/eventos/{id}` | Elimina un evento deportivo. |
 
 Los formularios se envían como `application/x-www-form-urlencoded`. Las respuestas son JSON.
 
@@ -152,7 +169,30 @@ CREATE TABLE integrantes (
 );
 ```
 
-La primera vez que se ejecuta el sistema se precargan 3 jugadores y 2 miembros del cuerpo técnico. Los cambios posteriores se conservan en `data/club.mv.db`. Para reiniciar los datos de ejemplo, detén el servidor y elimina el archivo `data/club.mv.db`.
+La tabla `eventos_deportivos` gestiona el calendario deportivo:
+
+```sql
+CREATE TABLE eventos_deportivos (
+    id VARCHAR(30) PRIMARY KEY,
+    tipo_evento VARCHAR(20) NOT NULL,
+    fecha VARCHAR(10) NOT NULL,
+    hora VARCHAR(5) NOT NULL,
+    lugar VARCHAR(120) NOT NULL,
+    descripcion VARCHAR(255) NOT NULL,
+    estado VARCHAR(20) NOT NULL,
+    rival VARCHAR(120),
+    competicion VARCHAR(120),
+    es_local BOOLEAN,
+    goles_favor INTEGER,
+    goles_contra INTEGER,
+    tipo_entrenamiento VARCHAR(120),
+    duracion_minutos INTEGER,
+    intensidad VARCHAR(20),
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+La primera vez que se ejecuta el sistema se precargan 3 jugadores, 2 miembros del cuerpo técnico, 2 partidos y 2 entrenamientos. Los cambios posteriores se conservan en `data/club.mv.db`. Para reiniciar los datos de ejemplo, detén el servidor y elimina el archivo `data/club.mv.db`.
 
 ## 7. Reglas de negocio
 
@@ -160,6 +200,14 @@ La primera vez que se ejecuta el sistema se precargan 3 jugadores y 2 miembros d
 |---|---|
 | Jugador | `salarioBase + ($150.000 × goles) + ($300.000 si es titular)` |
 | Cuerpo técnico | `salarioBase + (salarioBase × 0,03 × años de experiencia) + ($500.000 si tiene licencia pro)` |
+
+Reglas de gestión deportiva:
+
+| Evento | Regla |
+|---|---|
+| Partido | Si está `FINALIZADO`: victoria = 3 puntos, empate = 1 punto, derrota = 0 puntos. El resultado se calcula con `golesFavor` y `golesContra`. |
+| Entrenamiento | Debe registrar tipo, duración (1-600 min) e intensidad (`BAJA`, `MEDIA`, `ALTA`). |
+| Evento deportivo | Estados válidos: `PROGRAMADO`, `FINALIZADO`, `CANCELADO`. Fecha `AAAA-MM-DD` y hora `HH:MM`. |
 
 Nómina mensual inicial: **`$19.508.000,00`**.
 
@@ -172,96 +220,106 @@ classDiagram
         +calcularBonoRendimiento() double
     }
 
+    class Competitivo {
+        <<interface>>
+        +calcularPuntosObtenidos() int
+        +obtenerResultado() String
+    }
+
     class IntegranteClub {
         <<abstract>>
         -String id
         -String nombre
         -int edad
         -double salarioBase
-        +getId() String
-        +setId(String) void
-        +getNombre() String
-        +setNombre(String) void
-        +getEdad() int
-        +setEdad(int) void
-        +getSalarioBase() double
-        +setSalarioBase(double) void
         +mostrarInformacion() String
         +calcularSalarioTotal()* double
-        +formatearMoneda(double)$ String
     }
 
     class Jugador {
         -String posicion
         -int golesMarcados
         -boolean esTitular
-        +getPosicion() String
-        +getGolesMarcados() int
-        +isTitular() boolean
         +calcularBonoRendimiento() double
         +calcularSalarioTotal() double
-        +mostrarInformacion() String
     }
 
     class CuerpoTecnico {
         -String cargo
         -int aniosExperiencia
         -boolean tieneLicenciaPro
-        +getCargo() String
-        +getAniosExperiencia() int
-        +isTieneLicenciaPro() boolean
         +calcularSalarioTotal() double
-        +mostrarInformacion() String
+    }
+
+    class EventoDeportivo {
+        <<abstract>>
+        -String id
+        -String fecha
+        -String hora
+        -String lugar
+        -String descripcion
+        -String estado
+        +getTipo()* String
+        +getDetalle()* String
+        +mostrarResumen() String
+    }
+
+    class Partido {
+        -String rival
+        -String competicion
+        -boolean esLocal
+        -int golesFavor
+        -int golesContra
+        +calcularPuntosObtenidos() int
+        +obtenerResultado() String
+    }
+
+    class Entrenamiento {
+        -String tipoEntrenamiento
+        -int duracionMinutos
+        -String intensidad
     }
 
     class PlantillaClub {
-        -String nombreClub
         -ArrayList~IntegranteClub~ integrantes
         +agregarIntegrante(IntegranteClub) void
-        +mostrarPlantilla() void
         +calcularNominaTotal() double
-        +buscarPorId(String) void
+    }
+
+    class GestionDeportiva {
+        -ArrayList~EventoDeportivo~ eventos
+        +agregarEvento(EventoDeportivo) void
+        +calcularPuntosCompetitivos() int
     }
 
     class ClubRepository {
-        -String URL
         +listarTodos() List~IntegranteClub~
-        +buscarPorId(String) IntegranteClub
         +guardar(IntegranteClub) void
-        +actualizar(IntegranteClub) void
-        +eliminar(String) void
-        +calcularNominaTotal() double
+    }
+
+    class GestionDeportivaRepository {
+        +listarTodos() List~EventoDeportivo~
+        +guardar(EventoDeportivo) void
+        +calcularPuntosCompetitivos() int
     }
 
     class ApiHandler {
         -ClubRepository repositorio
-        +handle(HttpExchange) void
-    }
-
-    class ServidorWeb {
-        -HttpServer servidor
-        -Path raizWeb
-        +iniciar() void
-        +detener() void
-    }
-
-    class WebMain {
-        +main(String[])$ void
-    }
-
-    class Main {
-        +main(String[])$ void
+        -GestionDeportivaRepository gestionRepository
     }
 
     Bonificable <|.. Jugador : implementa
+    Competitivo <|.. Partido : implementa
     IntegranteClub <|-- Jugador : hereda
     IntegranteClub <|-- CuerpoTecnico : hereda
+    EventoDeportivo <|-- Partido : hereda
+    EventoDeportivo <|-- Entrenamiento : hereda
     PlantillaClub "1" o-- "0..*" IntegranteClub : contiene
+    GestionDeportiva "1" o-- "0..*" EventoDeportivo : contiene
     ClubRepository ..> IntegranteClub : persiste
+    GestionDeportivaRepository ..> EventoDeportivo : persiste
     ApiHandler --> ClubRepository : usa
-    ServidorWeb --> ApiHandler : publica
-    WebMain --> ServidorWeb : inicia
-    Main --> PlantillaClub : usa
+    ApiHandler --> GestionDeportivaRepository : usa
 ```
 
 ## 9. Explicación de las clases
@@ -269,15 +327,21 @@ classDiagram
 ### Dominio
 
 - **`Bonificable`**: interfaz con `calcularBonoRendimiento()`, implementada por `Jugador`.
+- **`Competitivo`**: interfaz con `calcularPuntosObtenidos()` y `obtenerResultado()`, implementada por `Partido`.
 - **`IntegranteClub`**: clase abstracta con datos comunes, validación, getters/setters y el contrato `calcularSalarioTotal()`.
 - **`Jugador`**: añade posición, goles y titularidad; calcula su bono y su salario total.
 - **`CuerpoTecnico`**: añade cargo, experiencia y licencia profesional; calcula incrementos salariales.
 - **`PlantillaClub`**: gestiona colecciones de integrantes y aplica polimorfismo. Se usa en la versión de consola.
+- **`EventoDeportivo`**: clase abstracta base para la gestión deportiva, con fecha, hora, lugar, descripción, estado y contratos `getTipo()`/`getDetalle()`.
+- **`Partido`**: extiende `EventoDeportivo` e implementa `Competitivo`; calcula resultado y puntos competitivos.
+- **`Entrenamiento`**: extiende `EventoDeportivo`; gestiona tipo, duración e intensidad.
+- **`GestionDeportiva`**: administra eventos deportivos polimórficamente y calcula estadísticas.
 
 ### Backend y persistencia
 
-- **`ClubRepository`**: capa de acceso a datos con JDBC/H2. Convierte filas de la tabla en objetos del dominio.
-- **`ApiHandler`**: controlador REST. Valida las entradas, llama al repositorio y responde JSON.
+- **`ClubRepository`**: capa de acceso a datos con JDBC/H2 para la plantilla.
+- **`GestionDeportivaRepository`**: capa de acceso a datos con JDBC/H2 para partidos y entrenamientos.
+- **`ApiHandler`**: controlador REST. Valida entradas, coordina repositorios y responde JSON.
 - **`ServidorWeb`**: servidor HTTP embebido. Publica `/api` y los archivos estáticos del frontend.
 - **`WebMain`**: arranca el servidor en el puerto indicado y mantiene la aplicación activa.
 
@@ -291,11 +355,11 @@ classDiagram
 
 | Pilar | Evidencia en el proyecto |
 |---|---|
-| Encapsulamiento | Atributos privados y acceso controlado con getters/setters y validaciones. |
-| Herencia | `Jugador` y `CuerpoTecnico` extienden `IntegranteClub`. |
-| Polimorfismo | La API, la consola y el repositorio tratan a los objetos como `IntegranteClub` y ejecutan los métodos sobrescritos. |
-| Abstracción | `IntegranteClub` define `calcularSalarioTotal()` como método abstracto. |
-| Interfaz | `Bonificable` define la capacidad de calcular un bono de rendimiento. |
+| Encapsulamiento | Atributos privados y acceso controlado con getters/setters y validaciones en integrantes y eventos deportivos. |
+| Herencia | `Jugador` y `CuerpoTecnico` extienden `IntegranteClub`; `Partido` y `Entrenamiento` extienden `EventoDeportivo`. |
+| Polimorfismo | Repositorios, API y gestores trabajan con `IntegranteClub` y `EventoDeportivo`, ejecutando métodos sobrescritos según el tipo real. |
+| Abstracción | `IntegranteClub` define `calcularSalarioTotal()`; `EventoDeportivo` define `getTipo()` y `getDetalle()`. |
+| Interfaz | `Bonificable` define bono de rendimiento; `Competitivo` define resultado y puntos para eventos competitivos. |
 
 ## 11. Requisitos
 
