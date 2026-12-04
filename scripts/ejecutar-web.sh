@@ -23,6 +23,6 @@ mkdir -p out data
 mapfile -t FUENTES < <(find src -name '*.java' -type f | sort)
 "$JAVAC" -cp "lib/*" -d out "${FUENTES[@]}"
 
-PUERTO="${1:-8080}"
+PUERTO="${1:-${PORT:-8080}}"
 echo "Iniciando Atlético Deportivo FC en http://localhost:$PUERTO"
 exec "$JAVA" -cp "out:lib/*" com.clubfutbol.WebMain "$PUERTO"
